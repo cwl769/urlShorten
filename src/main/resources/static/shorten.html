@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>shorten url(cwl769)</title>
+</head>
+<body>
+    <form name="form">
+        <label>
+            url:<input name="url" id="url" required/>
+        </label><br/>
+        <label>
+            custom short url:<input name="custom" id="custom"/>
+        </label><br/>
+            life:
+        <select name="life" id="life">
+            <option value="60">1 minute</option>
+            <option value="300">5 minute</option>
+            <option value="86400">1 day</option>
+            <option value="604800">7 days</option>
+            <option value="2592000">1 month</option>
+        </select><br/>
+    </form>
+    <script>
+        function submit() {
+            var url = document.getElementById("url").value;
+            var custom = document.getElementById("custom").value;
+            var life_str = document.getElementById("life").value;
+            if(url == "") {
+                alert("url can't be empty!");
+                return;
+            }
+            var life = parseInt(life_str);
+            var data = {
+                url: url,
+                custom: custom,
+                life: life
+            }
+            var data_str = JSON.stringify(data);
+            // alert(data_str);
+            var httpRequest = new XMLHttpRequest();
+            httpRequest.open("POST", "/api/shorten", true);
+            httpRequest.setRequestHeader("Content-Type","application/x-www-form-urlencoded");
+            httpRequest.send(data_str);
+            httpRequest.onreadystatechange = function () {
+                if(httpRequest.readyState == 4) {
+                    if(httpRequest.status == 200) {
+                        var json = JSON.parse(httpRequest.responseText);
+                        alert(json.short_url);
+                    } else {
+                        alert(httpRequest.status.toString()+"\n"+httpRequest.responseText);
+                    }
+                }
+            };
+            return false;
+        }
+    </script>
+    <button id="submit" onclick="submit()">send</button>
+</body>
+</html>
